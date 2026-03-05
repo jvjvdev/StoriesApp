@@ -6,10 +6,17 @@ final class StoryViewerViewModel: ObservableObject {
     @Published private(set) var model: Model
 
     private let container: StoriesContainer
+    private let imagePrefetcher: ImagePrefetching
     private var cancellables: Set<AnyCancellable> = []
 
-    init(container: StoriesContainer, startingFeedEntryID: String, model: Model = .init()) {
+    init(
+        container: StoriesContainer,
+        imagePrefetcher: ImagePrefetching = URLSessionImagePrefetcher.shared,
+        startingFeedEntryID: String,
+        model: Model = .init()
+    ) {
         self.container = container
+        self.imagePrefetcher = imagePrefetcher
         self.model = model
         self.model.startingFeedEntryID = startingFeedEntryID
         bindContainer()
@@ -18,6 +25,7 @@ final class StoryViewerViewModel: ObservableObject {
 
     func onAppear() {
         markCurrentSeen()
+        prefetchAroundCurrent()
     }
 
     func goToNextOrDismiss() -> Bool {
@@ -26,6 +34,8 @@ final class StoryViewerViewModel: ObservableObject {
         }
         model.currentIndex += 1
         markCurrentSeen()
+        prefetchAroundCurrent()
+        cancelFarBehind()
         return false
     }
 
@@ -33,6 +43,8 @@ final class StoryViewerViewModel: ObservableObject {
         guard model.currentIndex > 0 else { return }
         model.currentIndex -= 1
         markCurrentSeen()
+        prefetchAroundCurrent()
+        cancelFarBehind()
     }
 
     func toggleLikeCurrentStory() {
@@ -44,7 +56,8 @@ final class StoryViewerViewModel: ObservableObject {
     private func markCurrentSeen() {
         guard let storyID = model.currentEntry?.storyID else { return }
         container.markSeen(storyID: storyID)
-        refreshFromContainer(resetIndexIfNeeded: false)
+        // Don't refresh here: when visibleFeedEntries changes, bindContainer's subscription will call refreshFromContainer.
+        // When going back to an already-seen story, the container doesn't change, so no refresh—we already updated currentIndex.
     }
 
     private func bindContainer() {
@@ -79,5 +92,24 @@ final class StoryViewerViewModel: ObservableObject {
         } else {
             model.currentIndex = min(model.currentIndex, max(0, model.entries.count - 1))
         }
+    }
+
+    private func prefetchAroundCurrent() {
+        guard !model.entries.isEmpty else { return }
+
+        let start = model.currentIndex
+        let end = min(model.entries.count, start + 4)
+        guard start < end else { return }
+
+        let urls = model.entries[start..<end].map { $0.item.content.mediaURL }
+        imagePrefetcher.prefetch(urls: urls)
+    }
+
+    private func cancelFarBehind() {
+        let cutoff = model.currentIndex - 3
+        guard cutoff > 0 else { return }
+
+        let urls = model.entries[0..<cutoff].map { $0.item.content.mediaURL }
+        imagePrefetcher.cancel(urls: urls)
     }
 }

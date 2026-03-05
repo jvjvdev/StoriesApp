@@ -57,13 +57,13 @@ final class StoriesContainer: ObservableObject {
     }
 
     func markSeen(storyID: String) {
-        var state = userStates[storyID] ?? StoryUserState(storyID: storyID, isSeen: false, isLiked: false, lastSeenAt: nil)
-        guard state.isSeen == false else { return }
-        state.isSeen = true
-        state.lastSeenAt = Date()
-        userStates[storyID] = state
-        updateVisibleEntries(for: storyID)
-        persistUserStates()
+//        var state = userStates[storyID] ?? StoryUserState(storyID: storyID, isSeen: false, isLiked: false, lastSeenAt: nil)
+//        guard state.isSeen == false else { return }
+//        state.isSeen = true
+//        state.lastSeenAt = Date()
+//        userStates[storyID] = state
+//        updateVisibleEntries(for: storyID)
+//        persistUserStates()
     }
 
     func toggleLike(storyID: String) {
@@ -128,6 +128,10 @@ final class StoriesContainer: ObservableObject {
     }
 
     private func persistUserStates() {
-        stateStore.save(userStates)
+        let snapshot = userStates
+        let store = stateStore
+        Task.detached(priority: .utility) {
+            store.save(snapshot)
+        }
     }
 }

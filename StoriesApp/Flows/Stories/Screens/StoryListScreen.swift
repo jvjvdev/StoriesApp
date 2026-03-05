@@ -40,6 +40,7 @@ struct StoryListScreen: View {
             StoryViewerScreen(
                 viewModel: StoryViewerViewModel(
                     container: viewModel.container,
+                    imagePrefetcher: viewModel.imagePrefetcher,
                     startingFeedEntryID: selection.id
                 ),
                 onDismiss: {

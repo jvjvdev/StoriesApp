@@ -9,7 +9,8 @@ struct StoriesFlowRootScreen: View {
         let defaults = StoriesFlowRootScreen.makeUserDefaults()
         let stateStore = UserDefaultsStoryStateStore(defaults: defaults)
         let container = StoriesContainer(repository: repository, stateStore: stateStore)
-        self.listViewModel = StoryListViewModel(container: container)
+        let prefetcher = URLSessionImagePrefetcher.shared
+        self.listViewModel = StoryListViewModel(container: container, imagePrefetcher: prefetcher)
     }
 
     var body: some View {
