@@ -59,21 +59,27 @@ struct StoryViewerScreen: View {
                 Spacer()
             }
 
-            HStack(spacing: 0) {
-                Color.clear
-                    .contentShape(Rectangle())
-                    .onTapGesture {
-                        viewModel.goToPrevious()
-                    }
-
-                Color.clear
-                    .contentShape(Rectangle())
-                    .onTapGesture {
-                        let shouldDismiss = viewModel.goToNextOrDismiss()
-                        if shouldDismiss {
-                            onDismiss()
+            // Tap overlay for previous/next: only below the header so close/like buttons remain tappable
+            VStack(spacing: 0) {
+                Color.clear.frame(height: 88)
+                    .allowsHitTesting(false)
+                HStack(spacing: 0) {
+                    Color.clear
+                        .contentShape(Rectangle())
+                        .onTapGesture {
+                            viewModel.goToPrevious()
                         }
-                    }
+
+                    Color.clear
+                        .contentShape(Rectangle())
+                        .onTapGesture {
+                            let shouldDismiss = viewModel.goToNextOrDismiss()
+                            if shouldDismiss {
+                                onDismiss()
+                            }
+                        }
+                }
+                Spacer(minLength: 0)
             }
         }
         .onAppear {
