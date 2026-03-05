@@ -1,0 +1,86 @@
+[
+  {
+    "id": "story-001",
+    "userName": "Olivia",
+    "avatarURL": "https://picsum.photos/seed/avatar-olivia/120/120",
+    "mediaURL": "https://picsum.photos/seed/story-001/1080/1920",
+    "timestamp": "2026-03-01T08:00:00Z"
+  },
+  {
+    "id": "story-002",
+    "userName": "Noah",
+    "avatarURL": "https://picsum.photos/seed/avatar-noah/120/120",
+    "mediaURL": "https://picsum.photos/seed/story-002/1080/1920",
+    "timestamp": "2026-03-01T09:00:00Z"
+  },
+  {
+    "id": "story-003",
+    "userName": "Emma",
+    "avatarURL": "https://picsum.photos/seed/avatar-emma/120/120",
+    "mediaURL": "https://picsum.photos/seed/story-003/1080/1920",
+    "timestamp": "2026-03-01T10:00:00Z"
+  },
+  {
+    "id": "story-004",
+    "userName": "Liam",
+    "avatarURL": "https://picsum.photos/seed/avatar-liam/120/120",
+    "mediaURL": "https://picsum.photos/seed/story-004/1080/1920",
+    "timestamp": "2026-03-01T11:00:00Z"
+  },
+  {
+    "id": "story-005",
+    "userName": "Sophia",
+    "avatarURL": "https://picsum.photos/seed/avatar-sophia/120/120",
+    "mediaURL": "https://picsum.photos/seed/story-005/1080/1920",
+    "timestamp": "2026-03-01T12:00:00Z"
+  },
+  {
+    "id": "story-006",
+    "userName": "Mason",
+    "avatarURL": "https://picsum.photos/seed/avatar-mason/120/120",
+    "mediaURL": "https://picsum.photos/seed/story-006/1080/1920",
+    "timestamp": "2026-03-01T13:00:00Z"
+  },
+  {
+    "id": "story-007",
+    "userName": "Isabella",
+    "avatarURL": "https://picsum.photos/seed/avatar-isabella/120/120",
+    "mediaURL": "https://picsum.photos/seed/story-007/1080/1920",
+    "timestamp": "2026-03-01T14:00:00Z"
+  },
+  {
+    "id": "story-008",
+    "userName": "Lucas",
+    "avatarURL": "https://picsum.photos/seed/avatar-lucas/120/120",
+    "mediaURL": "https://picsum.photos/seed/story-008/1080/1920",
+    "timestamp": "2026-03-01T15:00:00Z"
+  },
+  {
+    "id": "story-009",
+    "userName": "Mia",
+    "avatarURL": "https://picsum.photos/seed/avatar-mia/120/120",
+    "mediaURL": "https://picsum.photos/seed/story-009/1080/1920",
+    "timestamp": "2026-03-01T16:00:00Z"
+  },
+  {
+    "id": "story-010",
+    "userName": "Ethan",
+    "avatarURL": "https://picsum.photos/seed/avatar-ethan/120/120",
+    "mediaURL": "https://picsum.photos/seed/story-010/1080/1920",
+    "timestamp": "2026-03-01T17:00:00Z"
+  },
+  {
+    "id": "story-011",
+    "userName": "Ava",
+    "avatarURL": "https://picsum.photos/seed/avatar-ava/120/120",
+    "mediaURL": "https://picsum.photos/seed/story-011/1080/1920",
+    "timestamp": "2026-03-01T18:00:00Z"
+  },
+  {
+    "id": "story-012",
+    "userName": "James",
+    "avatarURL": "https://picsum.photos/seed/avatar-james/120/120",
+    "mediaURL": "https://picsum.photos/seed/story-012/1080/1920",
+    "timestamp": "2026-03-01T19:00:00Z"
+  }
+]
