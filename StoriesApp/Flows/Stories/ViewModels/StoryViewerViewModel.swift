@@ -47,6 +47,15 @@ final class StoryViewerViewModel: ObservableObject {
         cancelFarBehind()
     }
 
+    func setCurrentIndex(_ index: Int) {
+        let clamped = min(max(0, index), max(0, model.entries.count - 1))
+        guard model.entries.indices.contains(clamped) else { return }
+        model.currentIndex = clamped
+        markCurrentSeen()
+        prefetchAroundCurrent()
+        cancelFarBehind()
+    }
+
     func toggleLikeCurrentStory() {
         guard let storyID = model.currentEntry?.storyID else { return }
         container.toggleLike(storyID: storyID)

@@ -13,12 +13,10 @@ struct StoryViewerScreen: View {
         ZStack {
             Color.black.ignoresSafeArea()
 
-            if let entry = viewModel.model.currentEntry {
-                RemoteImageView(url: entry.item.content.mediaURL)
-                    .aspectRatio(contentMode: .fit)
-                    .ignoresSafeArea()
-            } else {
+            if viewModel.model.entries.isEmpty {
                 Color.black.ignoresSafeArea()
+            } else {
+                storyPager
             }
 
             VStack(spacing: 0) {
@@ -82,5 +80,30 @@ struct StoryViewerScreen: View {
             viewModel.onAppear()
         }
         .accessibilityIdentifier("stories.viewer")
+    }
+
+    /// Sliding window of at most 3 views (previous, current, next) so the next story's image
+    /// is already in the hierarchy and can load before the user taps.
+    private var storyPager: some View {
+        GeometryReader { geo in
+            let width = geo.size.width
+            let height = geo.size.height
+            let entries = viewModel.model.entries
+            let current = viewModel.model.currentIndex
+            let start = max(0, current - 1)
+            let end = min(entries.count - 1, current + 1)
+
+            HStack(spacing: 0) {
+                ForEach(Array(start...end), id: \.self) { index in
+                    RemoteImageView(url: entries[index].item.content.mediaURL)
+                        .aspectRatio(contentMode: .fit)
+                        .ignoresSafeArea()
+                        .frame(width: width, height: height)
+                }
+            }
+            .frame(width: width * CGFloat(end - start + 1), height: height)
+            .offset(x: -CGFloat(current - start) * width)
+        }
+        .clipped()
     }
 }
