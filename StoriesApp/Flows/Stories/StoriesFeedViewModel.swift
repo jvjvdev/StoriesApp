@@ -12,7 +12,7 @@ final class StoriesFeedViewModel: ObservableObject {
     @Published private(set) var visibleFeedEntries: [StoryFeedEntry] = []
 
     private let repository: StoryRepository
-    private let stateStore: StoryStateStore
+    private let stateStore: StoryStateRepository
     private let pageSize: Int
     private let loadThreshold: Int
 
@@ -23,7 +23,7 @@ final class StoriesFeedViewModel: ObservableObject {
 
     init(
         repository: StoryRepository,
-        stateStore: StoryStateStore,
+        stateStore: StoryStateRepository,
         pageSize: Int? = nil,
         loadThreshold: Int = 3
     ) {

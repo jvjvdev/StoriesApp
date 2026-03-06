@@ -7,8 +7,9 @@ struct StoriesFlowRootScreen: View {
         let contentDataSource = LocalJSONStoryContentDataSource()
         let repository = DefaultStoryRepository(dataSource: contentDataSource)
         let defaults = StoriesFlowRootScreen.makeUserDefaults()
-        let stateStore = UserDefaultsStoryStateStore(defaults: defaults)
-        let container = StoriesFeedViewModel(repository: repository, stateStore: stateStore)
+        let stateDataSource = UserDefaultsStoryStateDataSource(defaults: defaults)
+        let stateRepository = DefaultStoryStateRepository(dataSource: stateDataSource)
+        let container = StoriesFeedViewModel(repository: repository, stateStore: stateRepository)
         let prefetcher = URLSessionImagePrefetcher()
         self.listViewModel = StoryListViewModel(feedViewModel: container, imagePrefetcher: prefetcher)
     }

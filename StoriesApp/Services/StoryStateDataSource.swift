@@ -1,11 +1,11 @@
 import Foundation
 
-protocol StoryStateStore {
+protocol StoryStateDataSource {
     func loadStates() async -> [String: StoriesFeedViewModel.StoryUserState]
     func save(_ states: [String: StoriesFeedViewModel.StoryUserState]) async
 }
 
-final class UserDefaultsStoryStateStore: StoryStateStore {
+final class UserDefaultsStoryStateDataSource: StoryStateDataSource {
     private let defaults: UserDefaults
     private let storageKey: String
     private let encoder = JSONEncoder()
