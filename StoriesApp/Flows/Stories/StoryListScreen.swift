@@ -68,6 +68,7 @@ struct StoryListScreen: View {
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
         }
+        .fixedSize(horizontal: false, vertical: true)
         .accessibilityIdentifier("stories.list.rail")
     }
 }

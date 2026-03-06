@@ -6,6 +6,8 @@ extension StoryViewerViewModel {
         var currentStoryGroupIndex: Int = 0
         var currentSlideIndex: Int = 0
         var startingFeedEntryID: String = ""
+        var shouldDismiss: Bool = false
+        var autoAdvanceProgress: Double = 0
 
         /// Entries grouped by consecutive storyID.
         var storyGroups: [[StoriesFeedViewModel.StoryFeedEntry]] {

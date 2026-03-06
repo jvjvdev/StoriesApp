@@ -5,17 +5,21 @@ import Foundation
 final class StoryViewerViewModel: ObservableObject {
     @Published private(set) var model: Model
 
+    let slideDuration: TimeInterval
     private let container: StoriesFeedViewModel
     private let imagePrefetcher: ImagePrefetching
     private var cancellables: Set<AnyCancellable> = []
+    private var autoAdvanceTask: Task<Void, Never>?
 
     init(
         container: StoriesFeedViewModel,
         imagePrefetcher: ImagePrefetching,
-        startingFeedEntryID: String
+        startingFeedEntryID: String,
+        slideDuration: TimeInterval = 5
     ) {
         self.container = container
         self.imagePrefetcher = imagePrefetcher
+        self.slideDuration = slideDuration
         self.model = .init()
         self.model.startingFeedEntryID = startingFeedEntryID
         bindContainer()
@@ -25,6 +29,16 @@ final class StoryViewerViewModel: ObservableObject {
     func onAppear() {
         markCurrentSeen()
         prefetchAroundCurrent()
+        scheduleAutoAdvance()
+    }
+
+    func onDisappear() {
+        autoAdvanceTask?.cancel()
+        autoAdvanceTask = nil
+    }
+
+    func clearShouldDismiss() {
+        model.shouldDismiss = false
     }
 
     /// Toggles the like state for the story currently being viewed.
@@ -62,6 +76,8 @@ extension StoryViewerViewModel {
         markCurrentSeen()
         prefetchAroundCurrent()
         cancelFarBehind()
+        model.autoAdvanceProgress = 0
+        scheduleAutoAdvance()
         return false
     }
 
@@ -83,6 +99,42 @@ extension StoryViewerViewModel {
         markCurrentSeen()
         prefetchAroundCurrent()
         cancelFarBehind()
+        model.autoAdvanceProgress = 0
+        scheduleAutoAdvance()
+    }
+}
+
+// MARK: - Auto-advance
+
+private extension StoryViewerViewModel {
+    func scheduleAutoAdvance() {
+        autoAdvanceTask?.cancel()
+        guard !model.entries.isEmpty else { return }
+
+        autoAdvanceTask = Task { [weak self] in
+            guard let self else { return }
+            let tickInterval: TimeInterval = 0.05
+            let totalTicks = Int((self.slideDuration / tickInterval).rounded())
+
+            for tick in 1...totalTicks {
+                guard !Task.isCancelled else { return }
+                try? await Task.sleep(nanoseconds: UInt64(tickInterval * 1_000_000_000))
+                guard !Task.isCancelled else { return }
+                self.model.autoAdvanceProgress = Double(tick) / Double(totalTicks)
+            }
+
+            guard !Task.isCancelled else { return }
+            self.performAutoAdvance()
+        }
+    }
+
+    func performAutoAdvance() {
+        let shouldDismiss = goToNextOrDismiss()
+        if shouldDismiss {
+            autoAdvanceTask = nil
+            model.shouldDismiss = true
+        }
+        // When goToNextOrDismiss() returns false, it already calls scheduleAutoAdvance() internally.
     }
 }
 

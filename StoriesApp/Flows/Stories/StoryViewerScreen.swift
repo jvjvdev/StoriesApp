@@ -22,7 +22,8 @@ struct StoryViewerScreen: View {
             VStack(spacing: 0) {
                 StoryProgressView(
                     totalCount: viewModel.model.currentStoryGroup.count,
-                    currentIndex: viewModel.model.currentSlideIndex
+                    currentIndex: viewModel.model.currentSlideIndex,
+                    progressInCurrentSegment: viewModel.model.autoAdvanceProgress
                 )
                 .padding(.horizontal, 12)
                 .padding(.top, 14)
@@ -100,6 +101,15 @@ struct StoryViewerScreen: View {
         }
         .onAppear {
             viewModel.onAppear()
+        }
+        .onDisappear {
+            viewModel.onDisappear()
+        }
+        .onChange(of: viewModel.model.shouldDismiss) { shouldDismiss in
+            if shouldDismiss {
+                viewModel.clearShouldDismiss()
+                onDismiss()
+            }
         }
         .accessibilityIdentifier("stories.viewer")
     }
