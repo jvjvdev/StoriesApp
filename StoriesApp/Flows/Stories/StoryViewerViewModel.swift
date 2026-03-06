@@ -11,13 +11,12 @@ final class StoryViewerViewModel: ObservableObject {
 
     init(
         container: StoriesContainer,
-        imagePrefetcher: ImagePrefetching = URLSessionImagePrefetcher.shared,
-        startingFeedEntryID: String,
-        model: Model = .init()
+        imagePrefetcher: ImagePrefetching,
+        startingFeedEntryID: String
     ) {
         self.container = container
         self.imagePrefetcher = imagePrefetcher
-        self.model = model
+        self.model = .init()
         self.model.startingFeedEntryID = startingFeedEntryID
         bindContainer()
         refreshFromContainer(resetIndexIfNeeded: true)
@@ -28,6 +27,23 @@ final class StoryViewerViewModel: ObservableObject {
         prefetchAroundCurrent()
     }
 
+    /// Toggles the like state for the story currently being viewed.
+    func toggleLikeCurrentStory() {
+        guard let storyID = model.currentEntry?.storyID else { return }
+        container.toggleLike(storyID: storyID)
+        refreshFromContainer(resetIndexIfNeeded: false)
+    }
+
+    /// Marks the currently displayed story as seen in the container.
+    private func markCurrentSeen() {
+        guard let storyID = model.currentEntry?.storyID else { return }
+        container.markSeen(storyID: storyID)
+    }
+}
+
+// MARK: - Navigation
+
+extension StoryViewerViewModel {
     /// Advance to the next slide within the current story, or to the next story.
     /// Returns `true` when the viewer should dismiss (past the last slide of the last story).
     func goToNextOrDismiss() -> Bool {
@@ -51,77 +67,30 @@ final class StoryViewerViewModel: ObservableObject {
 
     /// Go to the previous slide, crossing story boundaries when needed.
     func goToPrevious() {
+        // Move within current story: go to previous slide.
         if model.currentSlideIndex > 0 {
             model.currentSlideIndex -= 1
+        // At first slide of current group: jump to previous group's last slide.
         } else if model.currentStoryGroupIndex > 0 {
             model.currentStoryGroupIndex -= 1
             let prevGroup = model.currentStoryGroup
             model.currentSlideIndex = max(0, prevGroup.count - 1)
+        // Already at first slide of first group: nowhere to go.
         } else {
             return
         }
+        // Keep state and prefetch in sync with new position.
         markCurrentSeen()
         prefetchAroundCurrent()
         cancelFarBehind()
     }
+}
 
-    func toggleLikeCurrentStory() {
-        guard let storyID = model.currentEntry?.storyID else { return }
-        container.toggleLike(storyID: storyID)
-        refreshFromContainer(resetIndexIfNeeded: false)
-    }
+// MARK: - Prefetching
 
-    private func markCurrentSeen() {
-        guard let storyID = model.currentEntry?.storyID else { return }
-        container.markSeen(storyID: storyID)
-    }
-
-    private func bindContainer() {
-        container.$visibleFeedEntries
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in
-                self?.refreshFromContainer(resetIndexIfNeeded: false)
-            }
-            .store(in: &cancellables)
-    }
-
-    private func refreshFromContainer(resetIndexIfNeeded: Bool) {
-        let entries = container.entries(startingAtFeedEntryID: model.startingFeedEntryID)
-        guard !entries.isEmpty else {
-            model.entries = []
-            model.currentStoryGroupIndex = 0
-            model.currentSlideIndex = 0
-            return
-        }
-
-        if resetIndexIfNeeded || model.entries.isEmpty {
-            model.entries = entries
-            model.currentStoryGroupIndex = 0
-            model.currentSlideIndex = 0
-            return
-        }
-
-        let currentID = model.currentEntry?.id
-        model.entries = entries
-
-        if let currentID {
-            let groups = model.storyGroups
-            for (gi, group) in groups.enumerated() {
-                if let si = group.firstIndex(where: { $0.id == currentID }) {
-                    model.currentStoryGroupIndex = gi
-                    model.currentSlideIndex = si
-                    return
-                }
-            }
-        }
-
-        let groups = model.storyGroups
-        model.currentStoryGroupIndex = min(model.currentStoryGroupIndex, max(0, groups.count - 1))
-        let group = model.currentStoryGroup
-        model.currentSlideIndex = min(model.currentSlideIndex, max(0, group.count - 1))
-    }
-
-    private func prefetchAroundCurrent() {
+private extension StoryViewerViewModel {
+    /// Prefetches images for up to 4 entries ahead of the current position.
+    func prefetchAroundCurrent() {
         guard !model.entries.isEmpty else { return }
 
         let flat = model.flatIndex
@@ -132,12 +101,76 @@ final class StoryViewerViewModel: ObservableObject {
         imagePrefetcher.prefetch(urls: urls)
     }
 
-    private func cancelFarBehind() {
+    /// Cancels prefetch requests for entries more than 3 positions behind the current index.
+    func cancelFarBehind() {
         let flat = model.flatIndex
         let cutoff = flat - 3
         guard cutoff > 0 else { return }
 
         let urls = model.entries[0..<cutoff].map { $0.item.mediaURL }
         imagePrefetcher.cancel(urls: urls)
+    }
+}
+
+// MARK: - Container Reconciliation
+
+private extension StoryViewerViewModel {
+    /// Subscribes to the container's feed entry changes and refreshes the local model accordingly.
+    func bindContainer() {
+        container.$visibleFeedEntries
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in
+                self?.refreshFromContainer(resetIndexIfNeeded: false)
+            }
+            .store(in: &cancellables)
+    }
+
+    /// Reloads entries from the container and reconciles the current indices, preserving the
+    /// user's position when possible unless `resetIndexIfNeeded` is `true`.
+    func refreshFromContainer(resetIndexIfNeeded: Bool) {
+        let entries = container.entries(startingAtFeedEntryID: model.startingFeedEntryID)
+        guard !entries.isEmpty else {
+            resetEntries(to: [])
+            return
+        }
+
+        if resetIndexIfNeeded || model.entries.isEmpty {
+            resetEntries(to: entries)
+            return
+        }
+
+        updateEntries(entries, preservingCurrentID: model.currentEntry?.id)
+    }
+
+    func resetEntries(to entries: [StoryFeedEntry]) {
+        model.entries = entries
+        model.currentStoryGroupIndex = 0
+        model.currentSlideIndex = 0
+    }
+
+    func updateEntries(_ entries: [StoryFeedEntry], preservingCurrentID currentID: String?) {
+        model.entries = entries
+        if let currentID, restoreIndex(for: currentID) { return }
+        clampCurrentIndex()
+    }
+
+    /// Searches the updated groups for the previously current entry and restores the indices to it.
+    /// Returns `true` if the entry was found, `false` if it no longer exists.
+    func restoreIndex(for currentID: String) -> Bool {
+        for (gi, group) in model.storyGroups.enumerated() {
+            if let si = group.firstIndex(where: { $0.id == currentID }) {
+                model.currentStoryGroupIndex = gi
+                model.currentSlideIndex = si
+                return true
+            }
+        }
+        return false
+    }
+
+    /// Clamps the current indices to valid bounds after the entry list changes.
+    func clampCurrentIndex() {
+        let groups = model.storyGroups
+        model.currentStoryGroupIndex = min(model.currentStoryGroupIndex, max(0, groups.count - 1))
+        model.currentSlideIndex = min(model.currentSlideIndex, max(0, model.currentStoryGroup.count - 1))
     }
 }

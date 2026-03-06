@@ -6,8 +6,6 @@ protocol ImagePrefetching: AnyObject {
 }
 
 final class URLSessionImagePrefetcher: ImagePrefetching {
-    static let shared = URLSessionImagePrefetcher()
-
     private let session: URLSession
     private let lock = NSLock()
     private var inFlightTasks: [URL: URLSessionDataTask] = [:]

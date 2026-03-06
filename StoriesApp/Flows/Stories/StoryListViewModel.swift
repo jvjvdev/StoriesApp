@@ -11,7 +11,7 @@ final class StoryListViewModel: ObservableObject {
 
     init(
         container: StoriesContainer,
-        imagePrefetcher: ImagePrefetching = URLSessionImagePrefetcher.shared
+        imagePrefetcher: ImagePrefetching
     ) {
         self.container = container
         self.imagePrefetcher = imagePrefetcher
