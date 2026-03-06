@@ -28,16 +28,22 @@ struct StoryViewerScreen: View {
                 .padding(.top, 14)
 
                 HStack {
-                    Button {
-                        onDismiss()
-                    } label: {
-                        Image(systemName: "xmark")
-                            .font(.headline)
-                            .padding(10)
-                            .background(.black.opacity(0.4), in: Circle())
+                    if let content = viewModel.model.currentEntry?.item.content {
+                        HStack(spacing: 8) {
+                            RemoteImageView(url: content.avatarURL)
+                                .frame(width: 34, height: 34)
+                                .clipShape(Circle())
+                                .overlay(Circle().strokeBorder(.white.opacity(0.4), lineWidth: 1))
+
+                            Text(content.userName)
+                                .font(.subheadline)
+                                .fontWeight(.semibold)
+                                .foregroundStyle(.white)
+                                .shadow(color: .black.opacity(0.5), radius: 2, x: 0, y: 1)
+                                .lineLimit(1)
+                        }
+                        .accessibilityIdentifier("stories.viewer.author")
                     }
-                    .foregroundStyle(.white)
-                    .accessibilityIdentifier("stories.viewer.close")
 
                     Spacer()
 
@@ -52,6 +58,17 @@ struct StoryViewerScreen: View {
                     .foregroundStyle(.white)
                     .accessibilityIdentifier("stories.viewer.like")
                     .accessibilityLabel(viewModel.model.currentEntry?.item.isLiked == true ? "Liked" : "Like")
+
+                    Button {
+                        onDismiss()
+                    } label: {
+                        Image(systemName: "xmark")
+                            .font(.headline)
+                            .padding(10)
+                            .background(.black.opacity(0.4), in: Circle())
+                    }
+                    .foregroundStyle(.white)
+                    .accessibilityIdentifier("stories.viewer.close")
                 }
                 .padding(.horizontal, 12)
                 .padding(.top, 10)
