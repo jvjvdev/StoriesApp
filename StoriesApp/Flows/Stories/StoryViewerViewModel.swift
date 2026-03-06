@@ -142,13 +142,13 @@ private extension StoryViewerViewModel {
         updateEntries(entries, preservingCurrentID: model.currentEntry?.id)
     }
 
-    func resetEntries(to entries: [StoryFeedEntry]) {
+    func resetEntries(to entries: [StoriesContainer.StoryFeedEntry]) {
         model.entries = entries
         model.currentStoryGroupIndex = 0
         model.currentSlideIndex = 0
     }
 
-    func updateEntries(_ entries: [StoryFeedEntry], preservingCurrentID currentID: String?) {
+    func updateEntries(_ entries: [StoriesContainer.StoryFeedEntry], preservingCurrentID currentID: String?) {
         model.entries = entries
         if let currentID, restoreIndex(for: currentID) { return }
         clampCurrentIndex()

@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct StoryBubbleView: View {
-    let entry: StoryFeedEntry
+    let entry: StoriesContainer.StoryFeedEntry
     let onTap: () -> Void
     let onAppear: () -> Void
 

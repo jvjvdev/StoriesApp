@@ -1,8 +1,8 @@
 import Foundation
 
 protocol StoryStateStore {
-    func loadStates() async -> [String: StoryUserState]
-    func save(_ states: [String: StoryUserState]) async
+    func loadStates() async -> [String: StoriesContainer.StoryUserState]
+    func save(_ states: [String: StoriesContainer.StoryUserState]) async
 }
 
 final class UserDefaultsStoryStateStore: StoryStateStore {
@@ -18,20 +18,20 @@ final class UserDefaultsStoryStateStore: StoryStateStore {
         decoder.dateDecodingStrategy = .iso8601
     }
 
-    func loadStates() async -> [String: StoryUserState] {
+    func loadStates() async -> [String: StoriesContainer.StoryUserState] {
         await Task.detached(priority: .utility) { [defaults, storageKey, decoder] in
             guard let data = defaults.data(forKey: storageKey) else {
-                return [:] as [String: StoryUserState]
+                return [:] as [String: StoriesContainer.StoryUserState]
             }
             do {
-                return try decoder.decode([String: StoryUserState].self, from: data)
+                return try decoder.decode([String: StoriesContainer.StoryUserState].self, from: data)
             } catch {
                 return [:]
             }
         }.value
     }
 
-    func save(_ states: [String: StoryUserState]) async {
+    func save(_ states: [String: StoriesContainer.StoryUserState]) async {
         await Task.detached(priority: .utility) { [defaults, storageKey, encoder] in
             guard let data = try? encoder.encode(states) else { return }
             defaults.set(data, forKey: storageKey)
