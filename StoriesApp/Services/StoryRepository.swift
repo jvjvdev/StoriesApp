@@ -1,7 +1,7 @@
 import Foundation
 
 protocol StoryRepository {
-    func loadStoryContent() async throws -> [StoriesContainer.StoryContent]
+    func loadStoryContent() async throws -> [StoriesFeedViewModel.StoryContent]
 }
 
 struct DefaultStoryRepository: StoryRepository {
@@ -11,14 +11,14 @@ struct DefaultStoryRepository: StoryRepository {
         self.dataSource = dataSource
     }
 
-    func loadStoryContent() async throws -> [StoriesContainer.StoryContent] {
+    func loadStoryContent() async throws -> [StoriesFeedViewModel.StoryContent] {
         let dtos = try await dataSource.loadStories()
         guard !dtos.isEmpty else {
             throw StoryDataError.emptyDataset
         }
 
         return dtos.map {
-            StoriesContainer.StoryContent(
+            StoriesFeedViewModel.StoryContent(
                 id: $0.id,
                 userName: $0.userName,
                 avatarURL: $0.avatarURL,

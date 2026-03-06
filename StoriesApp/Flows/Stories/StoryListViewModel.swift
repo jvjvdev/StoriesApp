@@ -5,12 +5,12 @@ import Foundation
 final class StoryListViewModel: ObservableObject {
     @Published private(set) var model: Model
 
-    let container: StoriesContainer
+    let container: StoriesFeedViewModel
     let imagePrefetcher: ImagePrefetching
     private var cancellables: Set<AnyCancellable> = []
 
     init(
-        container: StoriesContainer,
+        container: StoriesFeedViewModel,
         imagePrefetcher: ImagePrefetching
     ) {
         self.container = container

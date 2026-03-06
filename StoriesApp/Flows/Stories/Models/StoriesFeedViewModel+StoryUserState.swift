@@ -1,6 +1,6 @@
 import Foundation
 
-extension StoriesContainer {
+extension StoriesFeedViewModel {
     struct StoryUserState: Codable, Equatable, Sendable {
         let storyID: String
         var isSeen: Bool

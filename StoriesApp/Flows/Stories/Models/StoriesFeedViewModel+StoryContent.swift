@@ -1,6 +1,6 @@
 import Foundation
 
-extension StoriesContainer {
+extension StoriesFeedViewModel {
     struct StoryContent: Identifiable, Equatable, Sendable {
         let id: String
         let userName: String

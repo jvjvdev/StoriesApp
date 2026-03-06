@@ -5,12 +5,12 @@ import Foundation
 final class StoryViewerViewModel: ObservableObject {
     @Published private(set) var model: Model
 
-    private let container: StoriesContainer
+    private let container: StoriesFeedViewModel
     private let imagePrefetcher: ImagePrefetching
     private var cancellables: Set<AnyCancellable> = []
 
     init(
-        container: StoriesContainer,
+        container: StoriesFeedViewModel,
         imagePrefetcher: ImagePrefetching,
         startingFeedEntryID: String
     ) {
@@ -142,13 +142,13 @@ private extension StoryViewerViewModel {
         updateEntries(entries, preservingCurrentID: model.currentEntry?.id)
     }
 
-    func resetEntries(to entries: [StoriesContainer.StoryFeedEntry]) {
+    func resetEntries(to entries: [StoriesFeedViewModel.StoryFeedEntry]) {
         model.entries = entries
         model.currentStoryGroupIndex = 0
         model.currentSlideIndex = 0
     }
 
-    func updateEntries(_ entries: [StoriesContainer.StoryFeedEntry], preservingCurrentID currentID: String?) {
+    func updateEntries(_ entries: [StoriesFeedViewModel.StoryFeedEntry], preservingCurrentID currentID: String?) {
         model.entries = entries
         if let currentID, restoreIndex(for: currentID) { return }
         clampCurrentIndex()

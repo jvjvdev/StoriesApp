@@ -1,8 +1,11 @@
 import Combine
 import Foundation
 
+/// Manages the lifecycle and state of the stories feed.
+/// Acts as the central coordinator between the repository, state store,
+/// and the UI layer, driving pagination and story viewer presentation.
 @MainActor
-final class StoriesContainer: ObservableObject {
+final class StoriesFeedViewModel: ObservableObject {
     @Published private(set) var visibleFeedEntries: [StoryFeedEntry] = []
 
     private let repository: StoryRepository

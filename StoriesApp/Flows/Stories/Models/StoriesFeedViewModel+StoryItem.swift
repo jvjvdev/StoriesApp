@@ -1,6 +1,6 @@
 import Foundation
 
-extension StoriesContainer {
+extension StoriesFeedViewModel {
     struct StoryItem: Equatable, Sendable {
         let content: StoryContent
         /// Image URL for this slide (one entry in content.mediaURLs).

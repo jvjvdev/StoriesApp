@@ -2,16 +2,16 @@ import Foundation
 
 extension StoryViewerViewModel {
     struct Model {
-        var entries: [StoriesContainer.StoryFeedEntry] = []
+        var entries: [StoriesFeedViewModel.StoryFeedEntry] = []
         var currentStoryGroupIndex: Int = 0
         var currentSlideIndex: Int = 0
         var startingFeedEntryID: String = ""
 
         /// Entries grouped by consecutive storyID.
-        var storyGroups: [[StoriesContainer.StoryFeedEntry]] {
+        var storyGroups: [[StoriesFeedViewModel.StoryFeedEntry]] {
             guard !entries.isEmpty else { return [] }
-            var groups: [[StoriesContainer.StoryFeedEntry]] = []
-            var current: [StoriesContainer.StoryFeedEntry] = [entries[0]]
+            var groups: [[StoriesFeedViewModel.StoryFeedEntry]] = []
+            var current: [StoriesFeedViewModel.StoryFeedEntry] = [entries[0]]
             for entry in entries.dropFirst() {
                 if entry.storyID == current[0].storyID {
                     current.append(entry)
@@ -24,13 +24,13 @@ extension StoryViewerViewModel {
             return groups
         }
 
-        var currentStoryGroup: [StoriesContainer.StoryFeedEntry] {
+        var currentStoryGroup: [StoriesFeedViewModel.StoryFeedEntry] {
             let groups = storyGroups
             guard groups.indices.contains(currentStoryGroupIndex) else { return [] }
             return groups[currentStoryGroupIndex]
         }
 
-        var currentEntry: StoriesContainer.StoryFeedEntry? {
+        var currentEntry: StoriesFeedViewModel.StoryFeedEntry? {
             let group = currentStoryGroup
             guard group.indices.contains(currentSlideIndex) else { return nil }
             return group[currentSlideIndex]
