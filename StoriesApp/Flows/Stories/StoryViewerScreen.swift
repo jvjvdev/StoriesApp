@@ -23,7 +23,7 @@ struct StoryViewerScreen: View {
             tapNavigationOverlay
         }
         .onAppear {
-            viewModel.onAppear()
+            Task { await viewModel.onAppear() }
         }
         .onDisappear {
             viewModel.onDisappear()
@@ -77,7 +77,7 @@ struct StoryViewerScreen: View {
             Spacer()
 
             Button {
-                viewModel.toggleLikeCurrentStory()
+                Task { await viewModel.toggleLikeCurrentStory() }
             } label: {
                 Image(systemName: viewModel.model.currentEntry?.item.isLiked == true ? "heart.fill" : "heart")
                     .font(.title3)
@@ -111,15 +111,15 @@ struct StoryViewerScreen: View {
                 Color.clear
                     .contentShape(Rectangle())
                     .onTapGesture {
-                        viewModel.goToPrevious()
+                        Task { await viewModel.goToPrevious() }
                     }
 
                 Color.clear
                     .contentShape(Rectangle())
                     .onTapGesture {
-                        let shouldDismiss = viewModel.goToNextOrDismiss()
-                        if shouldDismiss {
-                            onDismiss()
+                        Task {
+                            let shouldDismiss = await viewModel.goToNextOrDismiss()
+                            if shouldDismiss { onDismiss() }
                         }
                     }
             }

@@ -62,22 +62,22 @@ final class StoriesFeedViewModel: ObservableObject {
         return Array(visibleFeedEntries[startIndex...])
     }
 
-    func markSeen(storyID: String) {
+    func markSeen(storyID: String) async {
         var state = userStates[storyID] ?? StoryUserState(storyID: storyID, isSeen: false, isLiked: false, lastSeenAt: nil)
         guard state.isSeen == false else { return }
         state.isSeen = true
         state.lastSeenAt = Date()
         userStates[storyID] = state
         updateVisibleEntries(for: storyID)
-        persistUserStates()
+        await persistUserStates()
     }
 
-    func toggleLike(storyID: String) {
+    func toggleLike(storyID: String) async {
         var state = userStates[storyID] ?? StoryUserState(storyID: storyID, isSeen: false, isLiked: false, lastSeenAt: nil)
         state.isLiked.toggle()
         userStates[storyID] = state
         updateVisibleEntries(for: storyID)
-        persistUserStates()
+        await persistUserStates()
     }
 
     private func appendNextPageIfPossible() {
@@ -137,11 +137,7 @@ final class StoriesFeedViewModel: ObservableObject {
         }
     }
 
-    private func persistUserStates() {
-        let snapshot = userStates
-        let store = stateStore
-        Task {
-            await store.save(snapshot)
-        }
+    private func persistUserStates() async {
+        await stateStore.save(userStates)
     }
 }

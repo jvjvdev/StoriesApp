@@ -26,8 +26,8 @@ final class StoryViewerViewModel: ObservableObject {
         refreshFromContainer(resetIndexIfNeeded: true)
     }
 
-    func onAppear() {
-        markCurrentSeen()
+    func onAppear() async {
+        await markCurrentSeen()
         prefetchAroundCurrent()
         scheduleAutoAdvance()
     }
@@ -42,16 +42,16 @@ final class StoryViewerViewModel: ObservableObject {
     }
 
     /// Toggles the like state for the story currently being viewed.
-    func toggleLikeCurrentStory() {
+    func toggleLikeCurrentStory() async {
         guard let storyID = model.currentEntry?.storyID else { return }
-        feedViewModel.toggleLike(storyID: storyID)
+        await feedViewModel.toggleLike(storyID: storyID)
         refreshFromContainer(resetIndexIfNeeded: false)
     }
 
     /// Marks the currently displayed story as seen in the container.
-    private func markCurrentSeen() {
+    private func markCurrentSeen() async {
         guard let storyID = model.currentEntry?.storyID else { return }
-        feedViewModel.markSeen(storyID: storyID)
+        await feedViewModel.markSeen(storyID: storyID)
     }
 }
 
@@ -60,7 +60,7 @@ final class StoryViewerViewModel: ObservableObject {
 extension StoryViewerViewModel {
     /// Advance to the next slide within the current story, or to the next story.
     /// Returns `true` when the viewer should dismiss (past the last slide of the last story).
-    func goToNextOrDismiss() -> Bool {
+    func goToNextOrDismiss() async -> Bool {
         let group = model.currentStoryGroup
         if model.currentSlideIndex + 1 < group.count {
             model.currentSlideIndex += 1
@@ -73,7 +73,7 @@ extension StoryViewerViewModel {
                 return true
             }
         }
-        markCurrentSeen()
+        await markCurrentSeen()
         prefetchAroundCurrent()
         cancelFarBehind()
         model.autoAdvanceProgress = 0
@@ -82,7 +82,7 @@ extension StoryViewerViewModel {
     }
 
     /// Go to the previous slide, crossing story boundaries when needed.
-    func goToPrevious() {
+    func goToPrevious() async {
         // Move within current story: go to previous slide.
         if model.currentSlideIndex > 0 {
             model.currentSlideIndex -= 1
@@ -96,7 +96,7 @@ extension StoryViewerViewModel {
             return
         }
         // Keep state and prefetch in sync with new position.
-        markCurrentSeen()
+        await markCurrentSeen()
         prefetchAroundCurrent()
         cancelFarBehind()
         model.autoAdvanceProgress = 0
@@ -124,12 +124,12 @@ private extension StoryViewerViewModel {
             }
 
             guard !Task.isCancelled else { return }
-            self.performAutoAdvance()
+            await self.performAutoAdvance()
         }
     }
 
-    func performAutoAdvance() {
-        let shouldDismiss = goToNextOrDismiss()
+    func performAutoAdvance() async {
+        let shouldDismiss = await goToNextOrDismiss()
         if shouldDismiss {
             autoAdvanceTask = nil
             model.shouldDismiss = true

@@ -13,16 +13,24 @@ struct LocalJSONStoryContentDataSource: StoryContentDataSource {
         self.fileName = fileName
     }
 
+    /// Reads and decodes the local JSON file on a background GCD thread to avoid blocking the cooperative thread pool.
     func loadStories() async throws -> [StoryDTO] {
         guard let url = bundle.url(forResource: fileName, withExtension: "json") else {
             throw StoryDataError.fileNotFound(fileName: fileName)
         }
-        return try await Task.detached(priority: .userInitiated) {
-            let data = try Data(contentsOf: url)
-            let decoder = JSONDecoder()
-            decoder.dateDecodingStrategy = .iso8601
-            return try decoder.decode([StoryDTO].self, from: data)
-        }.value
+        return try await withCheckedThrowingContinuation { continuation in
+            DispatchQueue.global(qos: .userInitiated).async {
+                do {
+                    let data = try Data(contentsOf: url)
+                    let decoder = JSONDecoder()
+                    decoder.dateDecodingStrategy = .iso8601
+                    let stories = try decoder.decode([StoryDTO].self, from: data)
+                    continuation.resume(returning: stories)
+                } catch {
+                    continuation.resume(throwing: error)
+                }
+            }
+        }
     }
 }
 
