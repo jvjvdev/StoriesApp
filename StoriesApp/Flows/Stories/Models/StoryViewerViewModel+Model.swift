@@ -47,5 +47,20 @@ extension StoryViewerViewModel {
             }
             return index + currentSlideIndex
         }
+
+        /// Flat indices of the sliding window (previous, current, next) rendered by the pager.
+        var pagerWindowIndices: [Int] {
+            guard !entries.isEmpty else { return [] }
+            let start = max(0, flatIndex - 1)
+            let end = min(entries.count - 1, flatIndex + 1)
+            return Array(start...end)
+        }
+
+        /// Position of the current slide within `pagerWindowIndices` (0, 1, or 2).
+        var pagerWindowOffset: Int {
+            guard !entries.isEmpty else { return 0 }
+            let start = max(0, flatIndex - 1)
+            return flatIndex - start
+        }
     }
 }

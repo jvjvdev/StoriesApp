@@ -1,9 +1,12 @@
 import Combine
 import Foundation
 
-/// Manages the lifecycle and state of the stories feed.
-/// Acts as the central coordinator between the repository, state store,
-/// and the UI layer, driving pagination and story viewer presentation.
+/// Coordinates the stories feed from initial bootstrap through viewer interaction.
+/// It loads the source `StoryContent` models from the repository, hydrates persisted
+/// per-story user state from the store, and exposes a paginated sequence of
+/// `StoryFeedEntry` values tailored for presentation. It also keeps visible entries
+/// in sync when stories are seen or liked and persists those state changes so the
+/// feed and viewer reflect consistent progress across launches.
 @MainActor
 final class StoriesFeedViewModel: ObservableObject {
     @Published private(set) var visibleFeedEntries: [StoryFeedEntry] = []
