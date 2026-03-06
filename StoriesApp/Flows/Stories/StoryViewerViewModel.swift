@@ -6,18 +6,18 @@ final class StoryViewerViewModel: ObservableObject {
     @Published private(set) var model: Model
 
     let slideDuration: TimeInterval
-    private let container: StoriesFeedViewModel
+    private let feedViewModel: StoriesFeedViewModel
     private let imagePrefetcher: ImagePrefetching
     private var cancellables: Set<AnyCancellable> = []
     private var autoAdvanceTask: Task<Void, Never>?
 
     init(
-        container: StoriesFeedViewModel,
+        feedViewModel: StoriesFeedViewModel,
         imagePrefetcher: ImagePrefetching,
         startingFeedEntryID: String,
         slideDuration: TimeInterval = 5
     ) {
-        self.container = container
+        self.feedViewModel = feedViewModel
         self.imagePrefetcher = imagePrefetcher
         self.slideDuration = slideDuration
         self.model = .init()
@@ -44,14 +44,14 @@ final class StoryViewerViewModel: ObservableObject {
     /// Toggles the like state for the story currently being viewed.
     func toggleLikeCurrentStory() {
         guard let storyID = model.currentEntry?.storyID else { return }
-        container.toggleLike(storyID: storyID)
+        feedViewModel.toggleLike(storyID: storyID)
         refreshFromContainer(resetIndexIfNeeded: false)
     }
 
     /// Marks the currently displayed story as seen in the container.
     private func markCurrentSeen() {
         guard let storyID = model.currentEntry?.storyID else { return }
-        container.markSeen(storyID: storyID)
+        feedViewModel.markSeen(storyID: storyID)
     }
 }
 
@@ -169,7 +169,7 @@ private extension StoryViewerViewModel {
 private extension StoryViewerViewModel {
     /// Subscribes to the container's feed entry changes and refreshes the local model accordingly.
     func bindContainer() {
-        container.$visibleFeedEntries
+        feedViewModel.$visibleFeedEntries
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
                 self?.refreshFromContainer(resetIndexIfNeeded: false)
@@ -180,7 +180,7 @@ private extension StoryViewerViewModel {
     /// Reloads entries from the container and reconciles the current indices, preserving the
     /// user's position when possible unless `resetIndexIfNeeded` is `true`.
     func refreshFromContainer(resetIndexIfNeeded: Bool) {
-        let entries = container.entries(startingAtFeedEntryID: model.startingFeedEntryID)
+        let entries = feedViewModel.entries(startingAtFeedEntryID: model.startingFeedEntryID)
         guard !entries.isEmpty else {
             resetEntries(to: [])
             return

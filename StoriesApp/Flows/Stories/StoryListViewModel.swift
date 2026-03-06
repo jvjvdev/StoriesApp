@@ -5,15 +5,15 @@ import Foundation
 final class StoryListViewModel: ObservableObject {
     @Published private(set) var model: Model
 
-    let container: StoriesFeedViewModel
+    let feedViewModel: StoriesFeedViewModel
     let imagePrefetcher: ImagePrefetching
     private var cancellables: Set<AnyCancellable> = []
 
     init(
-        container: StoriesFeedViewModel,
+        feedViewModel: StoriesFeedViewModel,
         imagePrefetcher: ImagePrefetching
     ) {
-        self.container = container
+        self.feedViewModel = feedViewModel
         self.imagePrefetcher = imagePrefetcher
         self.model = .init()
         bindContainer()
@@ -25,7 +25,7 @@ final class StoryListViewModel: ObservableObject {
         model.errorMessage = nil
 
         do {
-            try await container.bootstrap()
+            try await feedViewModel.bootstrap()
             model.hasLoadedOnce = true
             refreshEntries()
         } catch {
@@ -37,7 +37,7 @@ final class StoryListViewModel: ObservableObject {
     }
 
     func didAppearEntry(_ entryID: String) {
-        container.loadNextPageIfNeeded(currentEntryID: entryID)
+        feedViewModel.loadNextPageIfNeeded(currentEntryID: entryID)
         refreshEntries()
         prefetchLookahead(fromEntryID: entryID)
         cancelFarBehind(fromEntryID: entryID)
@@ -49,7 +49,7 @@ final class StoryListViewModel: ObservableObject {
     }
 
     private func bindContainer() {
-        container.$visibleFeedEntries
+        feedViewModel.$visibleFeedEntries
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
                 self?.refreshEntries()
@@ -58,7 +58,7 @@ final class StoryListViewModel: ObservableObject {
     }
 
     private func refreshEntries() {
-        model.entries = container.visibleFeedEntries
+        model.entries = feedViewModel.visibleFeedEntries
         model.isLoading = false
         model.isEmpty = model.entries.isEmpty
         prefetchInitial()

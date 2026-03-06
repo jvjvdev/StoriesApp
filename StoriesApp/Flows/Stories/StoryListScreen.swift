@@ -39,7 +39,7 @@ struct StoryListScreen: View {
         .fullScreenCover(item: $viewerSelection) { selection in
             StoryViewerScreen(
                 viewModel: StoryViewerViewModel(
-                    container: viewModel.container,
+                    feedViewModel: viewModel.feedViewModel,
                     imagePrefetcher: viewModel.imagePrefetcher,
                     startingFeedEntryID: selection.id
                 ),
