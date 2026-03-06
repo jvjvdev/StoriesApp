@@ -22,7 +22,7 @@ struct DefaultStoryRepository: StoryRepository {
                 id: $0.id,
                 userName: $0.userName,
                 avatarURL: $0.avatarURL,
-                mediaURL: $0.mediaURL,
+                mediaURLs: $0.mediaURLs,
                 timestamp: $0.timestamp
             )
         }

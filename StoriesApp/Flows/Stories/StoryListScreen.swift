@@ -53,7 +53,7 @@ struct StoryListScreen: View {
     private var storiesRail: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             LazyHStack(spacing: 14) {
-                ForEach(viewModel.model.entries) { entry in
+                ForEach(viewModel.model.bubbleEntries) { entry in
                     StoryBubbleView(
                         entry: entry,
                         onTap: {

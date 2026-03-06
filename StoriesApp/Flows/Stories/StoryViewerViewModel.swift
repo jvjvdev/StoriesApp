@@ -28,29 +28,38 @@ final class StoryViewerViewModel: ObservableObject {
         prefetchAroundCurrent()
     }
 
+    /// Advance to the next slide within the current story, or to the next story.
+    /// Returns `true` when the viewer should dismiss (past the last slide of the last story).
     func goToNextOrDismiss() -> Bool {
-        guard model.currentIndex + 1 < model.entries.count else {
-            return true
+        let group = model.currentStoryGroup
+        if model.currentSlideIndex + 1 < group.count {
+            model.currentSlideIndex += 1
+        } else {
+            let groups = model.storyGroups
+            if model.currentStoryGroupIndex + 1 < groups.count {
+                model.currentStoryGroupIndex += 1
+                model.currentSlideIndex = 0
+            } else {
+                return true
+            }
         }
-        model.currentIndex += 1
         markCurrentSeen()
         prefetchAroundCurrent()
         cancelFarBehind()
         return false
     }
 
+    /// Go to the previous slide, crossing story boundaries when needed.
     func goToPrevious() {
-        guard model.currentIndex > 0 else { return }
-        model.currentIndex -= 1
-        markCurrentSeen()
-        prefetchAroundCurrent()
-        cancelFarBehind()
-    }
-
-    func setCurrentIndex(_ index: Int) {
-        let clamped = min(max(0, index), max(0, model.entries.count - 1))
-        guard model.entries.indices.contains(clamped) else { return }
-        model.currentIndex = clamped
+        if model.currentSlideIndex > 0 {
+            model.currentSlideIndex -= 1
+        } else if model.currentStoryGroupIndex > 0 {
+            model.currentStoryGroupIndex -= 1
+            let prevGroup = model.currentStoryGroup
+            model.currentSlideIndex = max(0, prevGroup.count - 1)
+        } else {
+            return
+        }
         markCurrentSeen()
         prefetchAroundCurrent()
         cancelFarBehind()
@@ -65,8 +74,6 @@ final class StoryViewerViewModel: ObservableObject {
     private func markCurrentSeen() {
         guard let storyID = model.currentEntry?.storyID else { return }
         container.markSeen(storyID: storyID)
-        // Don't refresh here: when visibleFeedEntries changes, bindContainer's subscription will call refreshFromContainer.
-        // When going back to an already-seen story, the container doesn't change, so no refresh—we already updated currentIndex.
     }
 
     private func bindContainer() {
@@ -82,43 +89,55 @@ final class StoryViewerViewModel: ObservableObject {
         let entries = container.entries(startingAtFeedEntryID: model.startingFeedEntryID)
         guard !entries.isEmpty else {
             model.entries = []
-            model.currentIndex = 0
+            model.currentStoryGroupIndex = 0
+            model.currentSlideIndex = 0
             return
         }
 
         if resetIndexIfNeeded || model.entries.isEmpty {
             model.entries = entries
-            model.currentIndex = 0
+            model.currentStoryGroupIndex = 0
+            model.currentSlideIndex = 0
             return
         }
 
         let currentID = model.currentEntry?.id
         model.entries = entries
 
-        if let currentID,
-           let index = model.entries.firstIndex(where: { $0.id == currentID }) {
-            model.currentIndex = index
-        } else {
-            model.currentIndex = min(model.currentIndex, max(0, model.entries.count - 1))
+        if let currentID {
+            let groups = model.storyGroups
+            for (gi, group) in groups.enumerated() {
+                if let si = group.firstIndex(where: { $0.id == currentID }) {
+                    model.currentStoryGroupIndex = gi
+                    model.currentSlideIndex = si
+                    return
+                }
+            }
         }
+
+        let groups = model.storyGroups
+        model.currentStoryGroupIndex = min(model.currentStoryGroupIndex, max(0, groups.count - 1))
+        let group = model.currentStoryGroup
+        model.currentSlideIndex = min(model.currentSlideIndex, max(0, group.count - 1))
     }
 
     private func prefetchAroundCurrent() {
         guard !model.entries.isEmpty else { return }
 
-        let start = model.currentIndex
-        let end = min(model.entries.count, start + 4)
-        guard start < end else { return }
+        let flat = model.flatIndex
+        let end = min(model.entries.count, flat + 4)
+        guard flat < end else { return }
 
-        let urls = model.entries[start..<end].map { $0.item.content.mediaURL }
+        let urls = model.entries[flat..<end].map { $0.item.mediaURL }
         imagePrefetcher.prefetch(urls: urls)
     }
 
     private func cancelFarBehind() {
-        let cutoff = model.currentIndex - 3
+        let flat = model.flatIndex
+        let cutoff = flat - 3
         guard cutoff > 0 else { return }
 
-        let urls = model.entries[0..<cutoff].map { $0.item.content.mediaURL }
+        let urls = model.entries[0..<cutoff].map { $0.item.mediaURL }
         imagePrefetcher.cancel(urls: urls)
     }
 }

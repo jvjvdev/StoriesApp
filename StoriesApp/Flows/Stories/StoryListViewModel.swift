@@ -67,7 +67,7 @@ final class StoryListViewModel: ObservableObject {
     private func prefetchInitial() {
         let urls = model.entries
             .prefix(8)
-            .flatMap { [$0.item.content.avatarURL, $0.item.content.mediaURL] }
+            .flatMap { [$0.item.content.avatarURL, $0.item.mediaURL] }
         imagePrefetcher.prefetch(urls: urls)
     }
 
@@ -77,7 +77,7 @@ final class StoryListViewModel: ObservableObject {
         let end = min(model.entries.count, start + 6)
         guard start < end else { return }
         let urls = model.entries[start..<end]
-            .flatMap { [$0.item.content.avatarURL, $0.item.content.mediaURL] }
+            .flatMap { [$0.item.content.avatarURL, $0.item.mediaURL] }
         imagePrefetcher.prefetch(urls: urls)
     }
 
@@ -87,7 +87,7 @@ final class StoryListViewModel: ObservableObject {
         guard cutoff > 0 else { return }
 
         let urls = model.entries[0..<cutoff]
-            .flatMap { [$0.item.content.avatarURL, $0.item.content.mediaURL] }
+            .flatMap { [$0.item.content.avatarURL, $0.item.mediaURL] }
         imagePrefetcher.cancel(urls: urls)
     }
 }

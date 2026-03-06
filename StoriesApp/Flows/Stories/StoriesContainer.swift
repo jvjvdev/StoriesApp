@@ -82,11 +82,14 @@ final class StoriesContainer: ObservableObject {
         let pageIndex = loadedPageCount
         let slice = nextPageSlice()
 
-        let entries = slice.enumerated().map { offset, story -> StoryFeedEntry in
+        var entries: [StoryFeedEntry] = []
+        for (storyOffset, story) in slice.enumerated() {
             let state = userStates[story.id] ?? StoryUserState(storyID: story.id, isSeen: false, isLiked: false, lastSeenAt: nil)
-            let item = StoryItem(content: story, isSeen: state.isSeen, isLiked: state.isLiked)
-            let feedEntryID = "page-\(pageIndex)-story-\(story.id)-offset-\(offset)"
-            return StoryFeedEntry(id: feedEntryID, storyID: story.id, pageIndex: pageIndex, item: item)
+            for (slideIndex, mediaURL) in story.mediaURLs.enumerated() {
+                let item = StoryItem(content: story, mediaURL: mediaURL, isSeen: state.isSeen, isLiked: state.isLiked)
+                let feedEntryID = "page-\(pageIndex)-story-\(story.id)-offset-\(storyOffset)-slide-\(slideIndex)"
+                entries.append(StoryFeedEntry(id: feedEntryID, storyID: story.id, pageIndex: pageIndex, item: item))
+            }
         }
 
         visibleFeedEntries.append(contentsOf: entries)
@@ -115,6 +118,7 @@ final class StoriesContainer: ObservableObject {
             guard entry.storyID == storyID else { return entry }
             let updatedItem = StoryItem(
                 content: entry.item.content,
+                mediaURL: entry.item.mediaURL,
                 isSeen: state.isSeen,
                 isLiked: state.isLiked
             )
