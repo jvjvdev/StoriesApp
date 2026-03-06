@@ -1,7 +1,7 @@
 import Foundation
 
 protocol StoryRepository {
-    func loadStoryContent() throws -> [StoryContent]
+    func loadStoryContent() async throws -> [StoryContent]
 }
 
 struct DefaultStoryRepository: StoryRepository {
@@ -11,8 +11,8 @@ struct DefaultStoryRepository: StoryRepository {
         self.dataSource = dataSource
     }
 
-    func loadStoryContent() throws -> [StoryContent] {
-        let dtos = try dataSource.loadStories()
+    func loadStoryContent() async throws -> [StoryContent] {
+        let dtos = try await dataSource.loadStories()
         guard !dtos.isEmpty else {
             throw StoryDataError.emptyDataset
         }

@@ -1,7 +1,7 @@
 import Foundation
 
-protocol StoryContentDataSource {
-    func loadStories() throws -> [StoryDTO]
+protocol StoryContentDataSource: Sendable {
+    func loadStories() async throws -> [StoryDTO]
 }
 
 struct LocalJSONStoryContentDataSource: StoryContentDataSource {
@@ -13,15 +13,28 @@ struct LocalJSONStoryContentDataSource: StoryContentDataSource {
         self.fileName = fileName
     }
 
-    func loadStories() throws -> [StoryDTO] {
+    func loadStories() async throws -> [StoryDTO] {
         guard let url = bundle.url(forResource: fileName, withExtension: "json") else {
             throw StoryDataError.fileNotFound(fileName: fileName)
         }
+        return try await Task.detached(priority: .userInitiated) {
+            let data = try Data(contentsOf: url)
+            let decoder = JSONDecoder()
+            decoder.dateDecodingStrategy = .iso8601
+            return try decoder.decode([StoryDTO].self, from: data)
+        }.value
+    }
+}
 
-        let data = try Data(contentsOf: url)
-        let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .iso8601
-        return try decoder.decode([StoryDTO].self, from: data)
+struct RemoteStoryContentDataSource: StoryContentDataSource {
+    let apiClient: any StoryContentAPIClient
+
+    init(apiClient: any StoryContentAPIClient) {
+        self.apiClient = apiClient
+    }
+
+    func loadStories() async throws -> [StoryDTO] {
+        try await apiClient.fetchStories()
     }
 }
 

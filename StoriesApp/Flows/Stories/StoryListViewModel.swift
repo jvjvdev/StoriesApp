@@ -11,22 +11,21 @@ final class StoryListViewModel: ObservableObject {
 
     init(
         container: StoriesContainer,
-        imagePrefetcher: ImagePrefetching = URLSessionImagePrefetcher.shared,
-        model: Model = .init()
+        imagePrefetcher: ImagePrefetching = URLSessionImagePrefetcher.shared
     ) {
         self.container = container
         self.imagePrefetcher = imagePrefetcher
-        self.model = model
+        self.model = .init()
         bindContainer()
     }
 
-    func loadIfNeeded() {
+    func loadIfNeeded() async {
         guard model.hasLoadedOnce == false else { return }
         model.isLoading = true
         model.errorMessage = nil
 
         do {
-            try container.bootstrap()
+            try await container.bootstrap()
             model.hasLoadedOnce = true
             refreshEntries()
         } catch {
@@ -44,9 +43,9 @@ final class StoryListViewModel: ObservableObject {
         cancelFarBehind(fromEntryID: entryID)
     }
 
-    func retry() {
+    func retry() async {
         model.hasLoadedOnce = false
-        loadIfNeeded()
+        await loadIfNeeded()
     }
 
     private func bindContainer() {

@@ -15,7 +15,7 @@ struct StoryListScreen: View {
                     Text(errorMessage)
                         .foregroundStyle(.red)
                     Button("Retry") {
-                        viewModel.retry()
+                        Task { await viewModel.retry() }
                     }
                 }
                 .padding(.horizontal)
@@ -34,7 +34,7 @@ struct StoryListScreen: View {
         }
         .padding(.top, 16)
         .task {
-            viewModel.loadIfNeeded()
+            await viewModel.loadIfNeeded()
         }
         .fullScreenCover(item: $viewerSelection) { selection in
             StoryViewerScreen(

@@ -27,10 +27,6 @@ struct RemoteImageView: View {
     }
 
     private var placeholder: some View {
-        ZStack {
-            Color.gray.opacity(0.2)
-            Image(systemName: "photo")
-                .foregroundStyle(.gray)
-        }
+        Color.black
     }
 }

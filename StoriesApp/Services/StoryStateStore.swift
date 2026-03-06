@@ -1,8 +1,8 @@
 import Foundation
 
 protocol StoryStateStore {
-    func loadStates() -> [String: StoryUserState]
-    func save(_ states: [String: StoryUserState])
+    func loadStates() async -> [String: StoryUserState]
+    func save(_ states: [String: StoryUserState]) async
 }
 
 final class UserDefaultsStoryStateStore: StoryStateStore {
@@ -18,22 +18,23 @@ final class UserDefaultsStoryStateStore: StoryStateStore {
         decoder.dateDecodingStrategy = .iso8601
     }
 
-    func loadStates() -> [String: StoryUserState] {
-        guard let data = defaults.data(forKey: storageKey) else {
-            return [:]
-        }
-
-        do {
-            return try decoder.decode([String: StoryUserState].self, from: data)
-        } catch {
-            return [:]
-        }
+    func loadStates() async -> [String: StoryUserState] {
+        await Task.detached(priority: .utility) { [defaults, storageKey, decoder] in
+            guard let data = defaults.data(forKey: storageKey) else {
+                return [:] as [String: StoryUserState]
+            }
+            do {
+                return try decoder.decode([String: StoryUserState].self, from: data)
+            } catch {
+                return [:]
+            }
+        }.value
     }
 
-    func save(_ states: [String: StoryUserState]) {
-        guard let data = try? encoder.encode(states) else {
-            return
-        }
-        defaults.set(data, forKey: storageKey)
+    func save(_ states: [String: StoryUserState]) async {
+        await Task.detached(priority: .utility) { [defaults, storageKey, encoder] in
+            guard let data = try? encoder.encode(states) else { return }
+            defaults.set(data, forKey: storageKey)
+        }.value
     }
 }

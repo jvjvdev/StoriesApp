@@ -27,9 +27,9 @@ final class StoriesContainer: ObservableObject {
         self.loadThreshold = max(1, loadThreshold)
     }
 
-    func bootstrap() throws {
-        baseStories = try repository.loadStoryContent()
-        userStates = stateStore.loadStates()
+    func bootstrap() async throws {
+        baseStories = try await repository.loadStoryContent()
+        userStates = await stateStore.loadStates()
         visibleFeedEntries = []
         loadedPageCount = 0
         appendNextPageIfPossible()
@@ -130,8 +130,8 @@ final class StoriesContainer: ObservableObject {
     private func persistUserStates() {
         let snapshot = userStates
         let store = stateStore
-        Task.detached(priority: .utility) {
-            store.save(snapshot)
+        Task {
+            await store.save(snapshot)
         }
     }
 }
